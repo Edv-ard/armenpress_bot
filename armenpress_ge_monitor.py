@@ -24,7 +24,7 @@ GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
 SEEN_FILE = "armenpress_ge_seen.json"
 MAX_SEEN_ITEMS = 10000
 LOOKBACK_HOURS = 12.0       # Առաջին գործարկմանը վերցնում է միայն վերջին 12 ժամվա թարմ նյութերը
-MAX_ARTICLES_PER_RUN = 15   # Կես ժամը մեկ ռեժիմում մեկ գործարկման առավելագույն քանակը
+MAX_ARTICLES_PER_RUN = 15   # Մեկ գործարկման առավելագույն քանակը
 MAX_SELECTED_NEWS = 8       # Մեկ գործարկմանը «Լրահոս»-ից ընտրվող առավելագույն լուրերը
 MAX_ARTICLE_CHARS = 18000
 REQUEST_TIMEOUT = (6, 12)
@@ -77,8 +77,14 @@ FILTER_MODELS = [
     "gemini-3.5-flash-lite",
 ]
 
-# 2-րդ փուլ՝ բարձրորակ թարգմանություն վրացերեն
-TRANSLATE_MODELS = [
+# 2-րդ փուլ (Լուսանկար / Տեսանյութ)՝ խնայելով gemini-helium-ի լիմիտը
+MEDIA_TRANSLATE_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+]
+
+# 2-րդ փուլ (Հիմնական լուրեր)՝ բարձրորակ թարգմանություն վրացերեն
+NEWS_TRANSLATE_MODELS = [
     "gemini-helium",
     "gemini-3.8-flash",
     "gemini-4-hydrogen",
@@ -312,7 +318,6 @@ def scan_feed_page(feed_cfg, cutoff_utc, now_yerevan, seen_set):
             if len(title) < 10:
                 continue
 
-            # Ամսաթիվը նախ ստուգում է հենց հղման տեքստում, ապա միայն անմիջական ծնողում
             pub_dt = parse_armenian_datetime(a_text, now_yerevan)
             if pub_dt is None and a.parent:
                 parent_txt = " ".join(a.parent.get_text(" ", strip=True).split())
@@ -354,7 +359,6 @@ def scan_feed_page(feed_cfg, cutoff_utc, now_yerevan, seen_set):
                 continue
             fresh_items.append(item)
 
-        # Ամենաթարմ ID-ներն առաջինը (որ սլայդերի հին նյութերը դուրս չմղեն նորերը)
         fresh_items.sort(key=lambda x: x["item_id"], reverse=True)
         fresh_items = fresh_items[:max_items]
 
@@ -415,7 +419,6 @@ def fetch_armenpress_article(item, now_yerevan):
         soup = BeautifulSoup(resp.content, "html.parser")
         json_ld = extract_json_ld(soup)
 
-        # 1. Մաքուր վերնագիր (H1)
         title = ""
         h1 = soup.find("h1")
         if h1:
@@ -429,7 +432,6 @@ def fetch_armenpress_article(item, now_yerevan):
         if not title:
             title = item["title"]
 
-        # 2. Ամսաթիվ
         pub_dt = None
         if json_ld:
             pub_dt = parse_iso_datetime(json_ld.get("datePublished") or json_ld.get("uploadDate"))
@@ -443,7 +445,6 @@ def fetch_armenpress_article(item, now_yerevan):
                 top_text = " ".join(h1.parent.get_text(" ", strip=True).split())
             pub_dt = parse_armenian_datetime(top_text, now_yerevan) or item.get("published_dt")
 
-        # 3. Հեղինակ / լուսանկարիչ
         author = ""
         if json_ld and json_ld.get("author"):
             auth_val = json_ld["author"]
@@ -459,7 +460,6 @@ def fetch_armenpress_article(item, now_yerevan):
         if not author and kind == "photo":
             author = extract_photo_author_from_card(item.get("card_raw_text", ""), title)
 
-        # 4. Հոդվածի հիմնական տեքստ (առանց հարակից նյութերի ցանկի)
         body = ""
         if json_ld and json_ld.get("articleBody"):
             raw_body = str(json_ld["articleBody"]).strip()
@@ -506,7 +506,6 @@ def fetch_armenpress_article(item, now_yerevan):
             if candidates:
                 body = max(candidates, key=len)
 
-        # Լուսանկարի/տեսանյութի դեպքում՝ եթե body չկա, ստուգում է og:description-ը (առանց ընդհանուր կայքի տեքստի)
         if not body:
             og_desc = soup.find("meta", attrs={"property": "og:description"})
             if og_desc and og_desc.get("content"):
@@ -603,18 +602,18 @@ def select_important_news(client, filter_models, news_items, exhausted_models):
 {numbered}
 """
     raw = call_gemini_models(client, filter_models, prompt, exhausted_models)
-    if not raw:
-        return []
+    if raw is None:
+        return None
 
     m = re.search(r"\[[\s\d,]*\]", raw)
     if not m:
         print(f"Selection parse fallback (raw={raw[:120]!r})")
-        return []
+        return None
 
     try:
         idxs = json.loads(m.group(0))
     except Exception:
-        return []
+        return None
 
     selected = []
     seen_idx = set()
@@ -720,7 +719,6 @@ def send_bilingual_post(item, article, translated):
     if len(combined) <= 4000:
         return send_telegram_chunked(combined)
 
-    # Երկար նյութի դեպքում նախ ուղարկում է հայերեն բնագիրը, ապա՝ վրացերեն թարգմանությունը
     ok1 = send_telegram_chunked(hy_block)
     time.sleep(0.7)
     ok2 = send_telegram_chunked(f"{header}\n\n{ka_block}")
@@ -752,7 +750,6 @@ if __name__ == "__main__":
         else:
             print(f"FEED FAIL {res['kind']}: {res['error']}")
 
-    # Լուսանկար և Տեսանյութ բաժիններն ունեն առաջնահերթություն Լրահոսի նկատմամբ
     kind_priority = {"photo": 0, "video": 1, "news": 2}
     feed_results.sort(key=lambda r: kind_priority.get(r["kind"], 9))
 
@@ -785,18 +782,21 @@ if __name__ == "__main__":
     )
     exhausted_models = set()
 
-    # Փուլ 1․ «Լրահոս»-ից կարևորների ընտրություն 1 հարցումով
     selected_news = []
     if news_candidates:
-        selected_news = select_important_news(client, FILTER_MODELS, news_candidates, exhausted_models)
-        selected_keys = {x["seen_key"] for x in selected_news}
-        for cand in news_candidates:
-            if cand["seen_key"] not in selected_keys:
-                add_seen(cand["seen_key"], seen_list, seen_set)
-        print(
-            f"Լրահոսի զտում․ թեկնածու={len(news_candidates)}, "
-            f"ընտրվեց={len(selected_news)}, բաց թողնվեց={len(news_candidates) - len(selected_news)}"
-        )
+        selection = select_important_news(client, FILTER_MODELS, news_candidates, exhausted_models)
+        if selection is None:
+            print("Լրահոսի զտումը ժամանակավորապես ձախողվեց․ թեկնածուները կստուգվեն հաջորդ գործարկմանը։")
+        else:
+            selected_news = selection
+            selected_keys = {x["seen_key"] for x in selected_news}
+            for cand in news_candidates:
+                if cand["seen_key"] not in selected_keys:
+                    add_seen(cand["seen_key"], seen_list, seen_set)
+            print(
+                f"Լրահոսի զտում․ թեկնածու={len(news_candidates)}, "
+                f"ընտրվեց={len(selected_news)}, բաց թողնվեց={len(news_candidates) - len(selected_news)}"
+            )
 
     to_process = mandatory_items + selected_news
     if not to_process:
@@ -809,7 +809,6 @@ if __name__ == "__main__":
         f"(պարտադիր ֆոտո/վիդեո={len(mandatory_items)}, ընտրված լուր={len(selected_news)})։"
     )
 
-    # Փուլ 2․ ամբողջական էջերի բեռնում զուգահեռ
     limited_batch = to_process[:MAX_ARTICLES_PER_RUN]
     fetched_map = {}
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
@@ -821,7 +820,6 @@ if __name__ == "__main__":
             it = fut_to_item[fut]
             fetched_map[it["seen_key"]] = fut.result()
 
-    # Փուլ 3․ թարգմանություն վրացերեն և ուղարկում Telegram
     sent_count = 0
     skipped_old = 0
     for item in limited_batch:
@@ -832,9 +830,15 @@ if __name__ == "__main__":
             add_seen(item["seen_key"], seen_list, seen_set)
             continue
 
+        models_for_item = (
+            MEDIA_TRANSLATE_MODELS
+            if item["kind"] in ("photo", "video")
+            else NEWS_TRANSLATE_MODELS
+        )
+
         translated = translate_to_georgian(
             client,
-            TRANSLATE_MODELS,
+            models_for_item,
             item["label_hy"],
             article["title"],
             article["body"],
