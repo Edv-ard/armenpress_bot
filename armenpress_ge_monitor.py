@@ -79,8 +79,8 @@ FILTER_MODELS = [
 
 # 2-րդ փուլ (Լուսանկար / Տեսանյութ)՝ խնայելով gemini-helium-ի լիմիտը
 MEDIA_TRANSLATE_MODELS = [
-    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
 ]
 
 # 2-րդ փուլ (Հիմնական լուրեր)՝ բարձրորակ թարգմանություն վրացերեն
