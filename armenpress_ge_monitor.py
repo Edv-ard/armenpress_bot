@@ -83,6 +83,13 @@ MEDIA_TRANSLATE_MODELS = [
     "gemini-3.5-flash-lite",
 ]
 
+# Օտար տառ (հայերեն / կիրիլիցա) հայտնաբերելու դեպքում ֆոտո/վիդեոյի պահեստային մոդելներ (առանց gemini-helium-ի)
+MEDIA_REPAIR_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+]
+
 # 2-րդ փուլ (Հիմնական լուրեր)՝ բարձրորակ թարգմանություն վրացերեն
 NEWS_TRANSLATE_MODELS = [
     "gemini-helium",
@@ -93,6 +100,35 @@ NEWS_TRANSLATE_MODELS = [
     "gemini-3.1-flash-lite",
     "gemini-3.5-flash-lite",
 ]
+
+# ՊԱՐՏԱԴԻՐ ՏԵՐՄԻՆԱԲԱՆԱԿԱՆ ԲԱՌԱՐԱՆ (նոր տերմիններն ավելացրու այստեղ՝ մեկ տողում մեկ զույգով)
+GLOSSARY_TEXT = """
+- «Արմենպրես» → „არმენპრესი“
+- «Խաղաղության խաչմերուկ» → „მშვიდობის გზაჯვარედინი“
+- «Թրամփի ուղի» → „ტრამპის გზა“ (կամ „ტრამპის მარშრუტი“)
+- ԹՐԻՓՓ / TRIPP → TRIPP (ԵՐԲԵՔ մի՛ գրիր TRIP)
+- ԱԺ, Ազգային ժողով → ეროვნული ასამბლეა (ԵՐԲԵՔ մի՛ գրիր ეროვნული კრება կամ პარლამენტი, բացի ներքևի «პარლამენტში სამთავრობო საათზე» կայուն արտահայտությունից)
+- Մարզ → ოლქი
+- ՀՀ վարչապետի աշխատակազմ / աշխատակազմ → სომხეთის პრემიერ-მინისტრის აპარატი / აპარატი
+- Վրաստանի հայ համայնք → საქართველოს სომხური სათვისტომო
+- Խորհրդարանում (կամ ԱԺ-ում) կառավարության հետ հարցուպատասխան → პარლამენტში სამთავრობო საათზე
+- Սգո մատյան → სამძიმრის წიგნი
+- Դեպի ծով ելք չունեցող պետություններ → ზღვაზე გასასვლელის არმქონე სახელმწიფოები
+- ՀԱՊԿ → კუხო
+- ԵԱՏՄ → ეეკ (լրիվ՝ „ევრაზიის ეკონომიკური კავშირი“, անգլերեն հապավումով՝ EAEU․ ԵՐԲԵՔ մի՛ գրիր ეაკ կամ ეაეკ)
+- Ծանրամարտ → ძალოსნობა
+- Պոկում (ծանրամարտում՝ պոկում վարժությունում) → ატაცი (ატაცში)
+- Հրում (ծանրամարտում՝ հրում վարժությունում) → აკვრა (აკვრაში)
+- Եվրահանձնաժողովի նախագահ → ევროკომისიის პრეზიდენტი
+- Եվրահանձնաժողովի փոխնախագահ, ԵՄ արտաքին գործերի և անվտանգության քաղաքականության հարցերով բարձր ներկայացուցիչ → ევროკომისიის ვიცე-პრეზიდენტი, საგარეო საქმეთა და უსაფრთხოების პოლიტიკის საკითხებში ევროკავშირის უმაღლესი წარმომადგენელი
+- ԵՄ արտաքին քաղաքականության բարձր ներկայացուցչի մամուլի խոսնակ → ევროკავშირის საგარეო პოლიტიკის უმაღლესი წარმომადგენლის პრესსპიკერი
+- Հարավային Կովկասում և Վրաստանի ճգնաժամի հարցերով ԵՄ հատուկ ներկայացուցիչ → სამხრეთ კავკასიასა და საქართველოში კრიზისის საკითხებში ევროკავშირის სპეციალური წარმომადგენელი
+- Եվրահանձնաժողովի հարևանության և ընդլայնման բանակցությունների գլխավոր տնօրեն → ევროკომისიის სამეზობლოსა და გაფართოების მოლაპარაკებების გენერალური დირექტორი
+- ՆԱՏՕ-ի գլխավոր քարտուղար → ნატო-ს გენერალური მდივანი
+- Կովկասում և Կենտրոնական Ասիայում ՆԱՏՕ-ի գլխավոր քարտուղարի հատուկ ներկայացուցիչ → კავკასიასა და ცენტრალურ აზიაში ნატო-ს გენერალური მდივნის სპეციალური წარმომადგენელი
+- Կովկասյան բանակցությունների հարցերով ԱՄՆ ավագ խորհրդական → კავკასიის მოლაპარაკებების საკითხებში აშშ-ის მთავარი მრჩეველი
+- Եվրոպայի և Եվրասիայի հարցերով ԱՄՆ պետքարտուղարի օգնական → ევროპისა და ევრაზიის საკითხებში აშშ-ის სახელმწიფო მდივნის თანაშემწე
+""".strip()
 
 ARMENIAN_MONTHS = {
     "հունվարի": 1,
@@ -116,6 +152,21 @@ DATE_FULL_RE = re.compile(
     + r")(?:\s+(\d{4}))?"
 )
 TIME_ONLY_RE = re.compile(r"(?<!\d)(\d{1,2}):(\d{2})(?!\d)")
+
+# Վրացերեն թարգմանության մեջ օտար այբուբենի (հայերեն / կիրիլիցա) հայտնաբերում
+FOREIGN_WORD_RE = re.compile(r"\S*[\u0531-\u0556\u0561-\u0587\uFB13-\uFB17\u0400-\u04FF]\S*")
+
+# Հոդվածի տեքստի մեջ հանդիպող հեղինակի / լուսանկարչի տողերի հեռացում
+AUTHOR_CREDIT_LINE_RE = re.compile(
+    r"^\s*(?:լուսանկար(?:ը|ները)?|լուս\.|հեղինակ(?:ը|ներ)?|ֆոտո|տեսանյութը|նյութը պատրաստեց)\s*[:՝—–-]\s*.{2,80}$",
+    re.IGNORECASE,
+)
+
+# Վրացերեն թարգմանության մեջ պատահաբար մնացած հեղինակի / լուսանկարչի տողերի հեռացում
+KA_CREDIT_LINE_RE = re.compile(
+    r"^\s*(?:ფოტო|ავტორი/ფოტო|ავტორი|ფოტოგრაფი|ვიდეო)\s*[:—–-]\s*.{2,80}$",
+    re.IGNORECASE,
+)
 
 BOILERPLATE_PHRASES = (
     "բաժանորդագրվեք մեր ալիքին telegram-ում",
@@ -231,6 +282,12 @@ def parse_iso_datetime(raw):
         return None
 
 
+def format_pub_time(pub_dt):
+    if not pub_dt:
+        return ""
+    return pub_dt.astimezone(YEREVAN_TZ).strftime("%H:%M, %d.%m.%Y")
+
+
 def clean_card_title(raw_text):
     if not raw_text:
         return ""
@@ -243,17 +300,11 @@ def clean_card_title(raw_text):
     return " ".join(text.split()).strip(" ·-|")
 
 
-def extract_photo_author_from_card(card_raw_text, h1_title):
-    if not card_raw_text or not h1_title:
-        return ""
-    idx = card_raw_text.find(h1_title[:25])
-    if idx <= 0:
-        return ""
-    prefix = card_raw_text[:idx].strip()
-    prefix = re.sub(r"^(?:Լուսանկար|Տեսանյութ)\s+", "", prefix).strip()
-    if re.fullmatch(r"[Ա-Ֆա-ֆև]+\s+[Ա-Ֆա-ֆև]+", prefix) and 5 <= len(prefix) <= 45:
-        return prefix
-    return ""
+def is_author_credit_line(line):
+    stripped = line.strip()
+    if len(stripped) > 100 or stripped.count(".") >= 2:
+        return False
+    return bool(AUTHOR_CREDIT_LINE_RE.match(stripped))
 
 
 def load_seen():
@@ -336,12 +387,9 @@ def scan_feed_page(feed_cfg, cutoff_utc, now_yerevan, seen_set):
                     "force_include": feed_cfg["force_include"],
                     "url": normalize_url(full_url),
                     "title": title,
-                    "card_raw_text": a_text[:300],
                     "published_dt": pub_dt,
                 }
             else:
-                if len(a_text) > len(prev["card_raw_text"]):
-                    prev["card_raw_text"] = a_text[:300]
                 if len(title) > len(prev["title"]):
                     prev["title"] = title
                 if prev["published_dt"] is None and pub_dt is not None:
@@ -403,7 +451,6 @@ def extract_json_ld(soup):
 
 def fetch_armenpress_article(item, now_yerevan):
     url = item["url"]
-    kind = item["kind"]
     try:
         resp = smart_get(url)
         if resp.status_code != 200:
@@ -412,7 +459,6 @@ def fetch_armenpress_article(item, now_yerevan):
                 "ok": False,
                 "title": item["title"],
                 "body": "",
-                "author": "",
                 "published_dt": item.get("published_dt"),
             }
 
@@ -440,31 +486,35 @@ def fetch_armenpress_article(item, now_yerevan):
             if meta_pub and meta_pub.get("content"):
                 pub_dt = parse_iso_datetime(meta_pub["content"])
         if pub_dt is None:
+            for t_tag in soup.find_all("time"):
+                pub_dt = parse_iso_datetime(t_tag.get("datetime")) or parse_armenian_datetime(
+                    t_tag.get_text(" ", strip=True), now_yerevan
+                )
+                if pub_dt:
+                    break
+        if pub_dt is None:
             top_text = ""
             if h1 and h1.parent:
                 top_text = " ".join(h1.parent.get_text(" ", strip=True).split())
-            pub_dt = parse_armenian_datetime(top_text, now_yerevan) or item.get("published_dt")
-
-        author = ""
-        if json_ld and json_ld.get("author"):
-            auth_val = json_ld["author"]
-            if isinstance(auth_val, dict):
-                author = str(auth_val.get("name", "")).strip()
-            elif isinstance(auth_val, list) and auth_val:
-                first_a = auth_val[0]
-                author = str(first_a.get("name", "") if isinstance(first_a, dict) else first_a).strip()
-            elif isinstance(auth_val, str):
-                author = auth_val.strip()
-        if author.lower() in ("armenpress", "արմենպրես", "«արմենպրես»"):
-            author = ""
-        if not author and kind == "photo":
-            author = extract_photo_author_from_card(item.get("card_raw_text", ""), title)
+            pub_dt = parse_armenian_datetime(top_text, now_yerevan)
+        if pub_dt is None:
+            for node in soup.select(".date, .time, .article-date, .post-date, .news-date"):
+                cand_dt = parse_armenian_datetime(node.get_text(" ", strip=True), now_yerevan)
+                if cand_dt:
+                    pub_dt = cand_dt
+                    break
+        if pub_dt is None:
+            pub_dt = item.get("published_dt")
 
         body = ""
         if json_ld and json_ld.get("articleBody"):
             raw_body = str(json_ld["articleBody"]).strip()
             if len(raw_body) >= 60:
-                lines = [ln.strip() for ln in raw_body.splitlines() if ln.strip() and not is_boilerplate(ln)]
+                lines = [
+                    ln.strip()
+                    for ln in raw_body.splitlines()
+                    if ln.strip() and not is_boilerplate(ln) and not is_author_credit_line(ln)
+                ]
                 body = "\n\n".join(lines)
 
         if not body:
@@ -481,7 +531,7 @@ def fetch_armenpress_article(item, now_yerevan):
                     if p.find_parent("a"):
                         continue
                     txt = " ".join(p.get_text(" ", strip=True).split())
-                    if len(txt) < 25 or is_boilerplate(txt):
+                    if len(txt) < 25 or is_boilerplate(txt) or is_author_credit_line(txt):
                         continue
                     link_chars = sum(len(a.get_text(" ", strip=True)) for a in p.find_all("a"))
                     if link_chars > len(txt) * 0.7:
@@ -510,14 +560,20 @@ def fetch_armenpress_article(item, now_yerevan):
             og_desc = soup.find("meta", attrs={"property": "og:description"})
             if og_desc and og_desc.get("content"):
                 desc = " ".join(og_desc["content"].split()).strip()
-                if len(desc) >= 40 and desc != title and not is_boilerplate(desc):
+                if len(desc) >= 40 and desc != title and not is_boilerplate(desc) and not is_author_credit_line(desc):
                     body = desc
+
+        if body:
+            cleaned_paras = [
+                p.strip() for p in body.split("\n\n")
+                if p.strip() and not is_author_credit_line(p)
+            ]
+            body = "\n\n".join(cleaned_paras)
 
         return {
             "ok": True,
             "title": title,
             "body": body[:MAX_ARTICLE_CHARS],
-            "author": author,
             "published_dt": pub_dt,
         }
     except Exception as e:
@@ -526,50 +582,87 @@ def fetch_armenpress_article(item, now_yerevan):
             "ok": False,
             "title": item["title"],
             "body": "",
-            "author": "",
             "published_dt": item.get("published_dt"),
         }
 
 
-def call_gemini_models(client, models, prompt, exhausted_models, retries_per_model=2):
-    last_err = None
-    for model_name in models:
-        if model_name in exhausted_models:
-            continue
-        for attempt in range(retries_per_model):
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                )
-                if response and response.text:
-                    print(f"Success with model: {model_name}")
-                    return response.text.strip()
-            except Exception as e:
-                err_str = str(e)
-                print(
-                    f"Model {model_name} (attempt {attempt + 1}/{retries_per_model}) failed: "
-                    f"{err_str[:250]}"
-                )
-                last_err = e
-                if (
-                    "429" in err_str
-                    or "RESOURCE_EXHAUSTED" in err_str
-                    or "404" in err_str
-                    or "NOT_FOUND" in err_str
-                    or "400" in err_str
-                    or "INVALID_ARGUMENT" in err_str
-                    or "not supported" in err_str.lower()
-                ):
-                    exhausted_models.add(model_name)
-                    print(f"Model marked unavailable for this run: {model_name}")
-                    break
-                if attempt < retries_per_model - 1:
-                    time.sleep(4 * (attempt + 1))
-                else:
-                    time.sleep(1)
+def find_foreign_script_leaks(text):
+    if not text:
+        return []
+    return list(dict.fromkeys(FOREIGN_WORD_RE.findall(text)))
 
-    print(f"Զգուշացում․ չհաջողվեց ստանալ պատասխան մոդելներից։ Վերջին սխալը՝ {last_err}")
+
+def normalize_georgian_text(text, src_text=""):
+    if not text:
+        return ""
+    text = text.replace("\u058A", "-").replace("\u055D", ",").replace("\u0589", ".")
+    text = re.sub(r"ეროვნული\s+ასაბლე", "ეროვნული ასამბლე", text)
+    if re.search(r"թրիփփ|tripp", src_text, re.IGNORECASE):
+        text = re.sub(r"(?<![A-Za-z])TRIP(?![A-Za-z])", "TRIPP", text)
+    if re.search(r"եատմ|եվրասիական տնտեսական միությ", src_text, re.IGNORECASE):
+        text = re.sub(r"(?:^|(?<=[\s„\"(]))(?:ეაეკ|ეაკ)(?=$|[\s\-–—,.:;)\"“])", "ეეკ", text)
+    lines = [
+        ln for ln in text.splitlines()
+        if not (len(ln.strip()) <= 100 and KA_CREDIT_LINE_RE.match(ln.strip()))
+    ]
+    cleaned = "\n".join(lines).strip()
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned
+
+
+def parse_translation_output(raw):
+    first_line, _, rest = raw.partition("\n")
+    first_clean = first_line.strip().strip("*#` ")
+    if first_clean.upper().startswith("TITLE:"):
+        ka_title = first_clean.split(":", 1)[1].strip()
+        ka_body = rest.strip()
+    else:
+        ka_title = first_clean
+        ka_body = rest.strip()
+    return {"title": ka_title, "body": ka_body}
+
+
+def call_gemini_single_model(client, model_name, prompt, exhausted_models, retries=1):
+    if model_name in exhausted_models:
+        return None
+    for attempt in range(retries):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            if response and response.text:
+                print(f"Success with model: {model_name}")
+                return response.text.strip()
+        except Exception as e:
+            err_str = str(e)
+            print(
+                f"Model {model_name} (attempt {attempt + 1}/{retries}) failed: "
+                f"{err_str[:250]}"
+            )
+            if (
+                "429" in err_str
+                or "RESOURCE_EXHAUSTED" in err_str
+                or "404" in err_str
+                or "NOT_FOUND" in err_str
+                or "400" in err_str
+                or "INVALID_ARGUMENT" in err_str
+                or "not supported" in err_str.lower()
+            ):
+                exhausted_models.add(model_name)
+                print(f"Model marked unavailable for this run: {model_name}")
+                break
+            if attempt < retries - 1:
+                time.sleep(3 * (attempt + 1))
+    return None
+
+
+def call_gemini_models(client, models, prompt, exhausted_models, retries_per_model=2):
+    for model_name in models:
+        res = call_gemini_single_model(client, model_name, prompt, exhausted_models, retries=retries_per_model)
+        if res:
+            return res
+    print("Զգուշացում․ չհաջողվեց ստանալ պատասխան մոդելներից։")
     return None
 
 
@@ -588,11 +681,12 @@ def select_important_news(client, filter_models, news_items, exhausted_models):
 ԸՆՏՐԵԼՈՒ ԱՌԱՋՆԱՀԵՐԹՈՒԹՅՈՒՆՆԵՐԸ․
 1. Վրացական լսարանին անմիջականորեն հետաքրքիր նյութեր՝ Հայաստան–Վրաստան հարաբերություններ, պաշտոնական այցեր ու հանդիպումներ, առևտուր, տուրիզմ, տրանսպորտ ու լոգիստիկա (Վերին Լարս, Բագրատաշեն–Սադախլո, Սև ծովի նավահանգիստներ, ավիաչվերթներ), էներգետիկա, մշակութային կամ սպորտային համատեղ իրադարձություններ։
 2. Հայաստանի և տարածաշրջանի կարևոր պաշտոնական լուրեր՝ ՀՀ վարչապետի, նախագահի, ԱԺ-ի, ԱԳՆ-ի, կառավարության առանցքային հայտարարություններն ու որոշումները, Հարավային Կովկասի խաղաղության գործընթացը, Հայաստան–Ադրբեջան, Հայաստան–Թուրքիա, Հայաստան–Իրան, Հայաստան–ԱՄՆ/ԵՄ/ՌԴ կարևոր զարգացումները, տարածաշրջանային կապուղիները («Խաղաղության խաչմերուկ», TRIPP/«Թրամփի ուղի», Միջին միջանցք), խոշոր տնտեսական, ներդրումային և ենթակառուցվածքային նորությունները։
+3. Խոշոր և կարևոր սպորտային, մշակութային, գիտակրթական և հասարակական իրադարձություններ՝ աշխարհի և Եվրոպայի առաջնություններ, Օլիմպիական խաղեր, միջազգային մրցաշարերում մեդալներ ու ռեկորդներ (ծանրամարտ, ըմբշամարտ, շախմատ, մարմնամարզություն, ֆուտբոլի և այլ ազգային հավաքականներ), խոշոր մշակութային փառատոներ, մրցանակներ, պրեմիերաներ, գրական ու թանգարանային նշանակալի իրադարձություններ, կարևոր հանրային հոբելյաններ ու նորամուծություններ։
 
 ԽԻՍՏ ԲԱՑ ԹՈՂՆԵԼ (ՉԸՆՏՐԵԼ)․
-- Եղանակի տեսություն, փոխարժեքներ, միջոցառումների անոնսներ, շնորհավորագրեր, կորպորատիվ/գովազդային մանր հաղորդագրություններ։
+- Եղանակի տեսություն, փոխարժեքներ, մանր միջոցառումների անոնսներ, շնորհավորագրեր, կորպորատիվ/գովազդային մանր հաղորդագրություններ։
 - Մանր կենցաղային/քրեական պատահարներ, ճանապարհատրանսպորտային պատահարներ, հրդեհներ (եթե միջպետական կամ խոշոր ազգային նշանակություն չունեն)։
-- Համայնքային մանր լուրեր, առօրյա սպորտային արդյունքներ (եթե խոշոր միջազգային հաղթանակ կամ Վրաստանի հետ կապված չէ)։
+- Համայնքային մանր լուրեր և առօրյա/երկրորդական սպորտային արդյունքներ (որոնք խոշոր միջազգային նշանակություն, մեդալ/ռեկորդ կամ Վրաստանի հետ կապ չունեն)։
 - Հայաստանին ու տարածաշրջանին չվերաբերող արտասահմանյան մանր պատահարներ ու երկրորդական լուրեր։
 
 ՊԱՏԱՍԽԱՆԻ ՁԵՎԱՉԱՓԸ․
@@ -601,7 +695,7 @@ def select_important_news(client, filter_models, news_items, exhausted_models):
 Լուրերի ցանկ․
 {numbered}
 """
-    raw = call_gemini_models(client, filter_models, prompt, exhausted_models)
+    raw = call_gemini_models(client, filter_models, prompt, exhausted_models, retries_per_model=2)
     if raw is None:
         return None
 
@@ -626,43 +720,115 @@ def select_important_news(client, filter_models, news_items, exhausted_models):
     return selected
 
 
-def translate_to_georgian(client, translate_models, kind_label_hy, title, body, author, exhausted_models):
-    author_line = f"\nՀեղինակ/լուսանկարիչ՝ {author}" if author else ""
+def build_translation_prompt(kind_label_hy, title, body):
     body_block = body if body else "(Միայն վերնագիր է՝ հիմնական տեքստ չկա)"
-
-    prompt = f"""
+    return f"""
 Թարգմանիր ստորև տրված «Արմենպրես» լրատվական գործակալության հայերեն նյութը վրացերեն։
 
 ԽՄԲԱԳՐԱԿԱՆ ԵՎ ԼԵԶՎԱԿԱՆ ՊԱՀԱՆՋՆԵՐ․
 - Առաջնորդվիր վրացական մամուլի և հրապարակախոսության բնական լեզվամտածողությամբ։
 - Խուսափիր տառացի թարգմանությունից․ օգտագործիր վրացերենին բնորոշ բնական դարձվածքներ, բայական կառույցներ և շարահյուսություն՝ միաժամանակ ԱՆՓՈՓՈԽ պահելով բնագրի ձևը, պարբերությունների կառուցվածքը, փաստերը, թվերը, ամսաթվերը, մեջբերումներն ու բովանդակությունը։
-- Ոչ մի հայերեն տառ չթողնես վրացերեն տեքստում։ Անձնանունները, պաշտոնները, տեղանուններն ու կառույցների անվանումները գրիր վրացերենում ընդունված ճշգրիտ ձևերով (օր.՝ «Արմենպրես» → „არმენპრესი“, «Խաղաղության խաչմերուկ» → „მშვიდობის გზაჯვარედინი“, «Թրամփի ուղի» → „ტრამპის მარშრუტი“ / „ტრამპის გზა“, միջազգային հապավումները՝ ըստ վրացական մամուլում ընդունված ձևի)։
-- Եթե տեքստը միայն վերնագիր է (օրինակ՝ լուսանկար կամ տեսանյութ առանց նկարագրության), թարգմանիր ՄԻԱՅՆ վերնագիրը (և լուսանկարչի/հեղինակի անունը, եթե տրված է՝ «ფოტო: <անուն>»)՝ առանց որևէ բան հորինելու կամ ավելացնելու։
+- ԽԻՍՏ ՊԱՀԱՆՋ․ ողջ թարգմանությունը գրիր ԲԱՑԱՌԱՊԵՍ վրացերեն (մխեդրուլի) տառերով։ Ոչ մի հայերեն տառ և ոչ մի ռուսերեն/կիրիլիցա տառ չթողնես վրացերեն բառերի մեջ կամ առանձին։ Հատուկ ուշադրություն դարձրու անձնանունների, ազգանունների, փողոցների անվանումների և կազմակերպությունների ամբողջական վրացականացմանը (օր.՝ დურიანი, არეიანი, ვარდაპეტიანი, აგათანგეღოსი, თოვმასიანი, ბადალიანი)։
+- Վրացի պաշտոնյաների, քաղաքական գործիչների և տեղանունների անունները վերականգնիր ճշգրիտ վրացերեն գրությամբ (օր.՝ Գիորգի Գվարաքիձե → გიორგი გვარაქიძე)։
+- Թարգմանության մեջ ՄԻ՛ ավելացրու հեղինակի կամ լուսանկարչի անուն/տող (մի՛ գրիր „ფოტო:“, „ავტორი:“, „ავტორი/ფოტო:“)։
+- Եթե տեքստը միայն վերնագիր է (լուսանկար կամ տեսանյութ առանց նկարագրության), թարգմանիր ՄԻԱՅՆ վերնագիրը՝ առանց որևէ բան հորինելու կամ ավելացնելու։
 - Առանց էմոջիների, առանց markdown նշանների (** կամ ##), առանց մեկնաբանությունների։
+
+ՊԱՐՏԱԴԻՐ ՏԵՐՄԻՆԱԲԱՆԱԿԱՆ ԲԱՌԱՐԱՆ (ճշգրիտ պահպանիր այս համարժեքները՝ վրացերենում հոլովելով ըստ նախադասության քերականության).
+{GLOSSARY_TEXT}
 
 ՊԱՏԱՍԽԱՆԻ ՁԵՎԱՉԱՓԸ․
 Առաջին տողում գրիր վրացերեն վերնագիրը՝ սկսելով TITLE: բառով․
 TITLE: <վրացերեն վերնագիրը>
 
-Եթե հիմնական տեքստ կամ լուսանկարչի անուն կա, թող մեկ դատարկ տող և նոր գրիր թարգմանված վրացերեն տեքստը։
+Եթե հիմնական տեքստ կա, թող մեկ դատարկ տող և նոր գրիր թարգմանված վրացերեն տեքստը։
 
 Բաժին՝ {kind_label_hy}
-Վերնագիր՝ {title}{author_line}
+Վերնագիր՝ {title}
 Տեքստ՝
 {body_block}
 """
-    raw = call_gemini_models(client, translate_models, prompt, exhausted_models)
-    if not raw:
-        return None
 
-    first_line, _, rest = raw.partition("\n")
-    first_clean = first_line.strip().strip("*#` ")
-    if first_clean.upper().startswith("TITLE:"):
-        ka_title = first_clean.split(":", 1)[1].strip()
-        ka_body = rest.strip()
-        return {"title": ka_title, "body": ka_body}
 
-    return {"title": first_clean, "body": rest.strip()}
+def build_repair_prompt(kind_label_hy, title, body, bad_output, leaked_words):
+    bad_str = ", ".join(leaked_words[:20])
+    body_block = body if body else "(Միայն վերնագիր է՝ հիմնական տեքստ չկա)"
+    return f"""
+Ստորև քո նախորդ վրացերեն թարգմանության մեջ սխալմամբ հայտնվել են հայերեն կամ կիրիլիցա տառեր այս բառերում՝ {bad_str}։
+
+ՎԵՐԱԽՄԲԱԳՐԻՐ և տուր ամբողջական մաքուր վրացերեն թարգմանությունը։
+ԽԻՍՏ ԿԱՆՈՆՆԵՐ․
+1. Թարգմանության մեջ ՉՊԵՏՔ է մնա ՈՉ ՄԻ հայերեն կամ կիրիլիցա տառ․ ամեն բառ, ազգանուն, տեղանուն և տերմին գրիր ԲԱՑԱՌԱՊԵՍ վրացերեն (մխեդրուլի) տառերով (թույլատրելի են միայն լատիներեն միջազգային հապավումները, օր.՝ TRIPP, EAEU, ICAO PKD, e-Gate, G20)։
+2. ՄԻ՛ գրիր հեղինակի կամ լուսանկարչի տող։
+3. Պահպանիր պարտադիր բառարանի համարժեքները․
+{GLOSSARY_TEXT}
+
+Պատասխանիր ՄԻԱՅՆ հետևյալ ձևաչափով․
+TITLE: <մաքուր վրացերեն վերնագիրը>
+
+<մաքուր վրացերեն տեքստը, եթե հիմնական տեքստ կա>
+
+Բաժին՝ {kind_label_hy}
+Հայերեն վերնագիր՝ {title}
+Հայերեն տեքստ՝
+{body_block}
+
+Նախորդ թարգմանությունը (ուղղելու համար)․
+TITLE: {bad_output['title']}
+
+{bad_output['body']}
+"""
+
+
+def translate_to_georgian(client, translate_models, kind_label_hy, title, body, exhausted_models, repair_models=None):
+    src_text = f"{title}\n{body}"
+    base_prompt = build_translation_prompt(kind_label_hy, title, body)
+    candidate_models = list(dict.fromkeys(list(translate_models) + list(repair_models or [])))
+
+    last_bad_output = None
+    last_leaks = None
+
+    for model_name in candidate_models:
+        if model_name in exhausted_models:
+            continue
+
+        prompt_to_send = (
+            build_repair_prompt(kind_label_hy, title, body, last_bad_output, last_leaks)
+            if last_bad_output is not None and last_leaks
+            else base_prompt
+        )
+        raw = call_gemini_single_model(client, model_name, prompt_to_send, exhausted_models, retries=1)
+        if not raw:
+            continue
+
+        parsed = parse_translation_output(raw)
+        parsed["title"] = normalize_georgian_text(parsed["title"], src_text)
+        parsed["body"] = normalize_georgian_text(parsed["body"], src_text)
+
+        leaks = find_foreign_script_leaks(f"{parsed['title']}\n{parsed['body']}")
+        if not leaks:
+            return parsed
+
+        print(f"Script leak detected ({model_name}): {leaks[:12]}")
+
+        repair_prompt = build_repair_prompt(kind_label_hy, title, body, parsed, leaks)
+        repaired_raw = call_gemini_single_model(client, model_name, repair_prompt, exhausted_models, retries=1)
+        if repaired_raw:
+            repaired = parse_translation_output(repaired_raw)
+            repaired["title"] = normalize_georgian_text(repaired["title"], src_text)
+            repaired["body"] = normalize_georgian_text(repaired["body"], src_text)
+            leaks2 = find_foreign_script_leaks(f"{repaired['title']}\n{repaired['body']}")
+            if not leaks2:
+                print(f"Script leak repaired cleanly with model: {model_name}")
+                return repaired
+            print(f"Script leak persisted after repair ({model_name}): {leaks2[:12]}")
+            last_bad_output, last_leaks = repaired, leaks2
+        else:
+            last_bad_output, last_leaks = parsed, leaks
+
+    if last_leaks:
+        print(f"Զգուշացում․ բոլոր մոդելներից հետո օտար տառեր մնացին ({last_leaks[:10]})՝ նյութը չի ուղարկվում։")
+    return None
 
 
 def send_telegram_chunked(text):
@@ -678,6 +844,11 @@ def send_telegram_chunked(text):
                 split_at = remaining.rfind("\n", 0, 4000)
             if split_at == -1:
                 split_at = 4000
+            tail = remaining[split_at:].strip()
+            if len(tail) < 120 and tail.startswith("http"):
+                alt_split = remaining.rfind("\n\n", 0, max(1, split_at - 1))
+                if alt_split > 1500:
+                    split_at = alt_split
             chunk, remaining = remaining[:split_at].strip(), remaining[split_at:].strip()
 
         try:
@@ -700,13 +871,14 @@ def send_telegram_chunked(text):
 
 
 def send_bilingual_post(item, article, translated):
+    pub_str = format_pub_time(article.get("published_dt") or item.get("published_dt"))
     header = f"[{item['label_hy']} / {item['label_ka']}]"
+    if pub_str:
+        header = f"{header} • {pub_str}"
 
     hy_parts = [header, "", "ՀԱՅԵՐԵՆ", article["title"]]
     if article["body"]:
         hy_parts.extend(["", article["body"]])
-    if article["author"]:
-        hy_parts.extend(["", f"Լուսանկարը՝ {article['author']}"])
     hy_block = "\n".join(hy_parts).strip()
 
     ka_parts = ["ქართული", translated["title"]]
@@ -776,7 +948,7 @@ if __name__ == "__main__":
     client = genai.Client(
         api_key=GEMINI_API_KEY,
         http_options=types.HttpOptions(
-            timeout=60000,
+            timeout=40000,
             retry_options=types.HttpRetryOptions(attempts=1),
         ),
     )
@@ -830,11 +1002,12 @@ if __name__ == "__main__":
             add_seen(item["seen_key"], seen_list, seen_set)
             continue
 
-        models_for_item = (
-            MEDIA_TRANSLATE_MODELS
-            if item["kind"] in ("photo", "video")
-            else NEWS_TRANSLATE_MODELS
-        )
+        if item["kind"] in ("photo", "video"):
+            models_for_item = MEDIA_TRANSLATE_MODELS
+            repair_for_item = MEDIA_REPAIR_MODELS
+        else:
+            models_for_item = NEWS_TRANSLATE_MODELS
+            repair_for_item = None
 
         translated = translate_to_georgian(
             client,
@@ -842,8 +1015,8 @@ if __name__ == "__main__":
             item["label_hy"],
             article["title"],
             article["body"],
-            article["author"],
             exhausted_models,
+            repair_models=repair_for_item,
         )
         if not translated:
             continue
