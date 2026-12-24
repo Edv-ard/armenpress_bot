@@ -73,14 +73,14 @@ HEADERS = {
 
 # 1-ին փուլ՝ արագ խմբագրական ընտրություն (1 ընդհանուր հարցումով)
 FILTER_MODELS = [
-    "gemini-3.1-flash-lite",
     "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
 ]
 
 # 2-րդ փուլ (Լուսանկար / Տեսանյութ)՝ խնայելով gemini-helium-ի լիմիտը
 MEDIA_TRANSLATE_MODELS = [
-    "gemini-3.1-flash-lite",
     "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
 ]
 
 # Օտար տառ (հայերեն / կիրիլիցա) հայտնաբերելու դեպքում ֆոտո/վիդեոյի պահեստային մոդելներ (առանց gemini-helium-ի)
@@ -93,8 +93,8 @@ MEDIA_REPAIR_MODELS = [
 # 2-րդ փուլ (Հիմնական լուրեր)՝ բարձրորակ թարգմանություն վրացերեն
 NEWS_TRANSLATE_MODELS = [
     "gemini-helium",
-    "gemini-3.8-flash",
     "gemini-4-hydrogen",
+    "gemini-3.8-flash",
     "gemini-3.6-flash",
     "gemini-3.5-flash",
     "gemini-3.1-flash-lite",
