@@ -101,6 +101,23 @@ NEWS_TRANSLATE_MODELS = [
     "gemini-3.1-flash-lite",
 ]
 
+# Սպասման սահմանաչափերը ըստ մոդելի (միլիվայրկյանով)
+MODEL_TIMEOUTS_MS = {
+    # Ծանր / հիմնական թարգմանիչներ (երկար հոդվածների համար)
+    "gemini-helium": 90000,
+    "gemini-4-hydrogen": 90000,
+
+    # Միջին դասի flash մոդելներ (լուրեր + ֆոտո/վիդեո ուղղում)
+    "gemini-3.8-flash": 50000,
+    "gemini-3.6-flash": 50000,
+    "gemini-3.5-flash": 45000,
+
+    # Արագ lite մոդելներ (զտում + ֆոտո/վիդեո + վերջին պահեստային)
+    "gemini-3.5-flash-lite": 30000,
+    "gemini-3.1-flash-lite": 30000,
+}
+DEFAULT_MODEL_TIMEOUT_MS = 45000
+
 # ՊԱՐՏԱԴԻՐ ՏԵՐՄԻՆԱԲԱՆԱԿԱՆ ԲԱՌԱՐԱՆ (նոր տերմիններն ավելացրու այստեղ՝ մեկ տողում մեկ զույգով)
 GLOSSARY_TEXT = """
 - «Արմենպրես» → „არმენპრესი“
@@ -628,11 +645,19 @@ def parse_translation_output(raw):
 def call_gemini_single_model(client, model_name, prompt, exhausted_models, retries=1):
     if model_name in exhausted_models:
         return None
+    timeout_ms = MODEL_TIMEOUTS_MS.get(model_name, DEFAULT_MODEL_TIMEOUT_MS)
+    req_config = types.GenerateContentConfig(
+        http_options=types.HttpOptions(
+            timeout=timeout_ms,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        )
+    )
     for attempt in range(retries):
         try:
             response = client.models.generate_content(
                 model=model_name,
                 contents=prompt,
+                config=req_config,
             )
             if response and response.text:
                 print(f"Success with model: {model_name}")
@@ -640,7 +665,7 @@ def call_gemini_single_model(client, model_name, prompt, exhausted_models, retri
         except Exception as e:
             err_str = str(e)
             print(
-                f"Model {model_name} (attempt {attempt + 1}/{retries}) failed: "
+                f"Model {model_name} (attempt {attempt + 1}/{retries}, timeout={timeout_ms // 1000}s) failed: "
                 f"{err_str[:250]}"
             )
             if (
@@ -731,6 +756,7 @@ def select_important_news(client, filter_models, news_items, exhausted_models):
             if len(selected) >= MAX_SELECTED_NEWS:
                 break
     return selected
+
 
 def build_translation_prompt(kind_label_hy, title, body):
     body_block = body if body else "(Միայն վերնագիր է՝ հիմնական տեքստ չկա)"
@@ -960,7 +986,7 @@ if __name__ == "__main__":
     client = genai.Client(
         api_key=GEMINI_API_KEY,
         http_options=types.HttpOptions(
-            timeout=40000,
+            timeout=DEFAULT_MODEL_TIMEOUT_MS,
             retry_options=types.HttpRetryOptions(attempts=1),
         ),
     )
