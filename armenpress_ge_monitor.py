@@ -104,16 +104,16 @@ NEWS_TRANSLATE_MODELS = [
 # Սպասման սահմանաչափերը ըստ մոդելի (միլիվայրկյանով)
 MODEL_TIMEOUTS_MS = {
     # Ծանր / հիմնական թարգմանիչներ (երկար հոդվածների համար)
-    "gemini-helium": 90000,
-    "gemini-4-hydrogen": 90000,
+    "gemini-helium": 120000,
+    "gemini-4-hydrogen": 100000,
 
     # Միջին դասի flash մոդելներ (լուրեր + ֆոտո/վիդեո ուղղում)
-    "gemini-3.8-flash": 50000,
-    "gemini-3.6-flash": 50000,
-    "gemini-3.5-flash": 45000,
+    "gemini-3.8-flash": 90000,
+    "gemini-3.6-flash": 90000,
+    "gemini-3.5-flash": 55000,
 
     # Արագ lite մոդելներ (զտում + ֆոտո/վիդեո + վերջին պահեստային)
-    "gemini-3.5-flash-lite": 30000,
+    "gemini-3.5-flash-lite": 40000,
     "gemini-3.1-flash-lite": 30000,
 }
 DEFAULT_MODEL_TIMEOUT_MS = 45000
